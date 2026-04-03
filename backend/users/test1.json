@@ -1,0 +1,12 @@
+{
+  "username":"test1",
+  "password":"1b4f0e9851971998e732078544c96b36c3d01cedf7caa332359d6f1d83567014",
+  "name":"test1",
+  "balance":979799.04,
+  "initialBalance":1000000.00,
+  "portfolio":[
+    {"ticker":"AMD","quantity":5,"avgBuyPrice":6843.70},
+    {"ticker":"AMZN","quantity":101,"avgBuyPrice":3737.70},
+    {"ticker":"GOOGL","quantity":1,"avgBuyPrice":8676.00}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "username":"khushi",
+  "password":"8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+  "name":"khushi",
+  "balance":1648.98,
+  "initialBalance":64944.10,
+  "portfolio":[
+    {"ticker":"AAPL","quantity":2,"avgBuyPrice":10068.99},
+    {"ticker":"AMD","quantity":4,"avgBuyPrice":5610.73},
+    {"ticker":"AMZN","quantity":2,"avgBuyPrice":7151.00},
+    {"ticker":"GOOGL","quantity":1,"avgBuyPrice":14430.00},
+    {"ticker":"INTC","quantity":4,"avgBuyPrice":6013.00},
+    {"ticker":"META","quantity":1,"avgBuyPrice":321.88},
+    {"ticker":"MSFT","quantity":1,"avgBuyPrice":25083.00},
+    {"ticker":"NFLX","quantity":1,"avgBuyPrice":48370.04},
+    {"ticker":"NVDA","quantity":2,"avgBuyPrice":21272.95},
+    {"ticker":"TSLA","quantity":1,"avgBuyPrice":11544.00}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "username":"harshita",
+  "password":"8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+  "name":"harshita",
+  "balance":5120.00,
+  "portfolio":[
+    {"ticker":"AMZN","quantity":1,"avgBuyPrice":8988.00},
+    {"ticker":"GOOGL","quantity":2,"avgBuyPrice":15446.00}
+  ]
+}

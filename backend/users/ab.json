@@ -1,0 +1,10 @@
+{
+  "username":"ab",
+  "password":"fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603",
+  "name":"Avani",
+  "balance":36978.39,
+  "portfolio":[
+    {"ticker":"AAPL","quantity":1,"avgBuyPrice":11263.61},
+    {"ticker":"NFLX","quantity":1,"avgBuyPrice":51758.00}
+  ]
+}

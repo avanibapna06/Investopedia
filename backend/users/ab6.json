@@ -1,0 +1,12 @@
+{
+  "username":"ab6",
+  "password":"60265ce34d3615c52287c9c754f0be4a387e2f3e4d2aa98d40bf9d87a471c5c8",
+  "name":"avani",
+  "balance":921325.80,
+  "portfolio":[
+    {"ticker":"AAPL","quantity":1,"avgBuyPrice":9956.00},
+    {"ticker":"AMD","quantity":1,"avgBuyPrice":4784.20},
+    {"ticker":"GOOGL","quantity":2,"avgBuyPrice":11306.00},
+    {"ticker":"MSFT","quantity":2,"avgBuyPrice":20661.00}
+  ]
+}

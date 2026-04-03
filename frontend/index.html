@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<!-- Tells the browser this is an HTML5 document -->
+
+<html lang="en">
+<!-- Root element of the entire webpage -->
+
+<head>
+
+  <meta charset="UTF-8" />
+  <!-- UTF-8 encoding supports all characters including ₹ and special symbols -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Makes layout responsive — works correctly on mobile screens too -->
+
+  <title>Investopedia</title>
+  <!-- Text shown on the browser tab -->
+
+  <link rel="stylesheet" href="style.css" />
+  <!-- Links our external CSS file that handles all visual design and layout -->
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Google Fonts:
+       DM Serif Display — used for the main title/headings
+       DM Mono         — used for prices and numbers (monospace looks clean)
+       Syne            — used for UI labels and buttons -->
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Chart.js library — draws the interactive stock price line chart -->
+
+</head>
+
+<body>
+
+  <!-- Decorative noise texture overlay — purely visual, styled in style.css -->
+  <div class="noise"></div>
+
+
+
+  <!-- ============================================================
+       SERVER OFFLINE BANNER
+       This bar appears at the top when the C++ backend is not running.
+       It is hidden by default (display:none).
+       script.js shows it automatically when fetch calls to
+       localhost:8080 fail — meaning stockmarket.exe is not running.
+  ============================================================ -->
+  <div id="offline-banner" class="offline-banner" style="display:none;">
+
+    <!-- Warning icon using inline SVG (no external image file needed) -->
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8"    x2="12"    y2="12"/>
+      <line x1="12" y1="16"   x2="12.01" y2="16"/>
+    </svg>
+
+    Server Offline — Run <strong>stockmarket.exe</strong> to connect
+
+  </div>
+
+
+
+  <!-- ============================================================
+       SCREEN 1: LOGIN PAGE
+       This is the first screen the user sees when they open the app.
+       The "active" class makes it visible — all other screens start hidden.
+
+       How it works:
+       1. User types username and password
+       2. Clicks "Sign In" button
+       3. handleLogin() in script.js sends a POST request to /login
+       4. If credentials are correct, user is taken to the dashboard
+       5. If wrong, an error message appears below the password field
+  ============================================================ -->
+  <section id="screen-login" class="screen active">
+
+    <!-- Brand logo mark in top-left corner -->
+    <div class="brand-mark">INV</div>
+
+    <!-- The login card — the centered box containing all form elements -->
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <h1 class="site-title">Invest<br/><em>opedia</em></h1>
+        <!-- Site name split for styling — "Invest" on one line, "opedia" below in italics -->
+
+        <p class="tagline">Simulated trading. Real strategy.</p>
+        <!-- Tagline shown below the logo -->
+      </div>
+
+      <!-- Username input -->
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="login-username" placeholder="Enter your username" />
+        <!-- script.js reads this value: document.getElementById("login-username").value -->
+      </div>
+
+      <!-- Password input — type="password" hides the characters as dots -->
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="••••••••" />
+      </div>
+      <!-- Error message div — hidden by default.
+           script.js removes "hidden" class and sets the text if login fails.
+           Example: "Invalid credentials." or "Server not found." -->
+      <div id="login-error" class="form-error hidden">
+        Invalid credentials. Try again.
+      </div>
+
+      <!-- Sign In button — onclick calls handleLogin() defined in script.js -->
+      <button class="btn-primary" onclick="handleLogin()">
+        Sign In
+      </button>
+
+      <!-- Link to switch to the Register screen if user has no account -->
+      <div class="auth-switch">
+        No account?
+        <span class="link" onclick="goTo('screen-register')">Create one →</span>
+        <!-- goTo() in script.js handles the animated screen transition -->
+      </div>
+
+    </div>
+
+
+    <!-- ============================================================
+         SCROLLING TICKER BAR
+         Shows live stock prices scrolling from right to left.
+         Positioned at the bottom of the login screen.
+
+         Two identical ticker tracks are used for seamless looping:
+         When track-1 scrolls fully off screen, track-2 takes over,
+         then track-1 resets — creating an infinite loop.
+
+         Content is injected by updateTickerBar() in script.js
+         once backend sends stock data via GET /stocks.
+    ============================================================ -->
+    <div class="ticker-bar">
+      <div class="ticker-track" id="ticker-track">
+        <span>Waiting for server...</span>
+        <!-- Replaced with live stock prices once backend connects -->
+      </div>
+      <div class="ticker-track" id="ticker-track-2">
+        <!-- Duplicate of ticker-track for seamless infinite scroll animation -->
+      </div>
+    </div>
+
+  </section>
+
+
+
+  <!-- ============================================================
+       SCREEN 2: REGISTER PAGE
+       New user account creation form.
+
+       How it works:
+       1. User fills in Full Name, Username, and Password
+       2. Clicks "Create Account" button
+       3. handleRegister() in script.js sends POST to /register
+       4. Backend hashes the password with SHA-256 and saves to database.json
+       5. Success message appears for 1.8 seconds, then user is taken to login
+  ============================================================ -->
+  <section id="screen-register" class="screen">
+
+    <div class="auth-card">
+
+      <div class="auth-header">
+        <h1 class="site-title">Invest<br/><em>opedia</em></h1>
+        <p class="tagline">Create your portfolio account.</p>
+      </div>
+
+      <!-- Full name — stored in database, shown in dashboard after login -->
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="John Doe" />
+      </div>
+
+      <!-- Username — must be unique, used to log in -->
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="reg-username" placeholder="Choose a username" />
+      </div>
+
+      <!-- Password — sent to C++ backend, hashed with SHA-256 before saving.
+           Plain text password is NEVER stored anywhere. -->
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="reg-password" />
+      </div>
+
+      <!-- Starting balance — set once at registration -->
+      <div class="form-group">
+        <label>Starting Balance (₹)</label>
+        <input type="number" id="reg-balance" placeholder="e.g. 100000" min="1" />
+      </div>
+
+      <!-- Error message — shown if any field is empty or username already exists -->
+      <div id="reg-error" class="form-error hidden">
+        Please fill in all fields.
+      </div>
+
+      <!-- Success message — shown for 1.8 seconds after account is created,
+           then script.js automatically redirects to the login screen -->
+      <div id="reg-success" class="form-success hidden">
+        Account created! Please login now.
+      </div>
+
+      <!-- Register button — triggers handleRegister() in script.js -->
+      <button class="btn-primary" onclick="handleRegister()">
+        Create Account
+      </button>
+
+      <!-- Link back to login screen for users who already have an account -->
+      <div class="auth-switch">
+        Already have one?
+        <span class="link" onclick="goTo('screen-login')">Sign in →</span>
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- ============================================================
+       SCREEN 3: MARKET DASHBOARD
+       The main trading screen — shown after successful login.
+       Contains:
+         - Sidebar with navigation icons and logout
+         - Stats cards (balance, P&L, positions, status)
+         - Stock chart with buy/sell panel
+         - Market movers grid
+         - User portfolio table
+
+       All data updates automatically every 2 seconds via
+       fetchLiveStocks() polling GET /stocks on the backend.
+  ============================================================ -->
+  <section id="screen-market" class="screen">
+
+    <!-- ============================================================
+         SIDEBAR — Fixed left navigation panel
+    ============================================================ -->
+    <aside class="sidebar">
+
+      <!-- Brand logo at top of sidebar -->
+      <div class="sidebar-brand">INV</div>
+
+      <!-- Navigation icon buttons -->
+      <nav class="sidebar-nav">
+
+        <!-- Market overview icon — currently active tab -->
+        <span class="nav-item active" title="Market">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+          </svg>
+        </span>
+
+        <!-- Portfolio icon -->
+        <span class="nav-item" title="Portfolio">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="7" width="20" height="14" rx="2"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+          </svg>
+        </span>
+
+        <!-- Analysis / bar chart icon -->
+        <span class="nav-item" title="Analysis">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6"  y1="20" x2="6"  y2="14"/>
+          </svg>
+        </span>
+
+      </nav>
+
+      <!-- Logout button at bottom of sidebar
+           Calls handleLogout() which clears user session and goes back to login -->
+      <div class="sidebar-footer" onclick="handleLogout()" title="Logout">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </div>
+
+    </aside>
+
+
+
+    <!-- ============================================================
+         MAIN CONTENT — Everything to the right of the sidebar
+    ============================================================ -->
+    <main class="market-main">
+
+      <!-- ============================================================
+           TOP BAR — Page title, connection status, user info
+      ============================================================ -->
+      <header class="topbar">
+
+        <h2 class="page-title">Market Overview</h2>
+
+        <!-- Server connection status indicator (top center)
+             live-dot-span : the colored circle dot
+               → green + pulse animation = connected to backend
+               → red = backend offline
+             live-dot-text : text next to the dot ("LIVE" or "SERVER OFFLINE")
+             Both elements are updated by setServerStatus() in script.js -->
+        <div class="live-dot">
+          <span id="live-dot-span" style="
+            display:inline-block; width:8px; height:8px;
+            border-radius:50%; background:var(--red); margin-right:6px;">
+          </span>
+          <span id="live-dot-text" style="font-size:.75rem; color:var(--red);">
+            SERVER OFFLINE
+          </span>
+        </div>
+
+        <!-- User info chip (top right corner)
+             user-avatar  : circle showing first letter of user's name (e.g. "R" for Raj)
+             user-display : shows user's full name
+             Both are set by enterMarket() in script.js right after login -->
+        <div class="user-chip">
+          <div class="user-avatar" id="user-avatar">U</div>
+          <span id="user-display">User</span>
+        </div>
+
+      </header>
+
+
+
+      <!-- ============================================================
+           STATS CARDS ROW
+           Four summary cards shown at the top of the dashboard.
+           Values are all updated dynamically by script.js.
+      ============================================================ -->
+      <div class="stats-row">
+
+        <!-- Card 1: Portfolio Balance + Add/Withdraw buttons -->
+        <div class="stat-card">
+          <div class="stat-label">Portfolio Balance</div>
+          <div id="stat-balance" class="stat-value">₹0</div>
+          <div class="money-btns">
+            <button class="btn-add-money"      onclick="showMoneyModal('add')">+ Add</button>
+            <button class="btn-withdraw-money" onclick="showMoneyModal('withdraw')">- Withdraw</button>
+          </div>
+        </div>
+
+        <!-- Card 2: Total Profit and Loss -->
+        <div class="stat-card">
+          <div class="stat-label">Total P&amp;L</div>
+          <div id="stat-pnl" class="stat-value">₹0</div>
+          <div id="stat-pnl-change" class="stat-change">--</div>
+        </div>
+
+        <!-- Card 3: Open Positions -->
+        <div class="stat-card">
+          <div class="stat-label">Open Positions</div>
+          <div id="stat-positions" class="stat-value">0</div>
+          <div class="stat-change">Stocks owned</div>
+        </div>
+
+        <!-- Card 4: Market Status -->
+        <div class="stat-card">
+          <div class="stat-label">Market Status</div>
+          <div id="market-status-val" class="stat-value">Connecting</div>
+          <div class="stat-change">Live feed</div>
+        </div>
+
+      </div>
+
+      <!-- Add/Withdraw Money Modal -->
+      <div id="money-modal" class="money-modal hidden">
+        <div class="money-modal-box">
+          <h3 id="money-modal-title">Add Money</h3>
+          <p id="money-modal-balance" style="color:var(--muted);font-size:.85rem;font-family:var(--font-mono);margin-bottom:16px"></p>
+          <input type="number" id="money-amount" placeholder="Enter amount (₹)" min="1" />
+          <div class="money-modal-msg hidden" id="money-modal-msg"></div>
+          <div class="money-modal-btns">
+            <button class="btn-primary" onclick="handleMoneyAction()">Confirm</button>
+            <button class="btn-cancel"  onclick="closeMoneyModal()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- ============================================================
+           CHART PANEL
+           User selects a company → clicks Show Chart → line graph appears.
+           The chart shows the last 60 price points fetched from backend.
+           Prices are updated live every 2 seconds without page reload.
+
+           Flow:
+           1. User picks company from dropdown
+           2. Clicks "Show Chart"
+           3. loadChart() → drawChart() in script.js renders Chart.js graph
+           4. Trade panel (buy/sell) appears below the chart
+      ============================================================ -->
+      <div class="chart-panel">
+
+        <!-- Chart controls row: dropdown + timeframe buttons + load button -->
+        <div class="chart-controls">
+
+          <!-- Company selector dropdown
+               onCompanyChange() is called whenever a new option is selected -->
+          <select id="company-select" onchange="onCompanyChange()">
+            <option value="">-- Select Company --</option>
+            <option value="AAPL">AAPL  — Apple Inc.</option>
+            <option value="GOOGL">GOOGL — Google</option>
+            <option value="MSFT">MSFT  — Microsoft</option>
+            <option value="TSLA">TSLA  — Tesla</option>
+            <option value="AMZN">AMZN  — Amazon</option>
+            <option value="NVDA">NVDA  — NVIDIA</option>
+            <option value="META">META  — Meta</option>
+            <option value="NFLX">NFLX  — Netflix</option>
+            <option value="AMD">AMD   — AMD</option>
+            <option value="INTC">INTC  — Intel</option>
+          </select>
+
+          <!-- Timeframe buttons — setTimeframe() in script.js handles clicks -->
+          <button class="tf-btn active" onclick="setTimeframe(this,'1D')">1D</button>
+          <button class="tf-btn"        onclick="setTimeframe(this,'1W')">1W</button>
+
+          <!-- Load chart button — triggers loadChart() in script.js -->
+          <button class="btn-chart" onclick="loadChart()">Show Chart</button>
+
+        </div>
+
+        <!-- Stock info strip — hidden until a chart is loaded
+             Shows: symbol | current price | change % | volume | data source
+             All five spans are updated by drawChart() and updatePriceTicker() -->
+        <div id="ticker-info" class="ticker-info hidden">
+          <span id="ti-symbol" class="ti-sym">--</span>
+          <!-- Stock ticker symbol e.g. AAPL -->
+          <span id="ti-price"  class="ti-price">--</span>
+          <!-- Current price in INR e.g. ₹14,550 -->
+          <span id="ti-delta"  class="ticker-delta">--</span>
+          <!-- Price change e.g. +₹120 (0.83%) -->
+          <span id="ti-vol"    class="ti-meta">--</span>
+          <!-- Trading volume e.g. Vol: 52.3M -->
+          <span id="ti-cap"    class="ti-meta">--</span>
+          <!-- Data source label: "Alpha Vantage" -->
+        </div>
+
+        <!-- Chart area wrapper — fixed 300px height controls chart size -->
+        <div class="chart-area">
+
+          <!-- Placeholder shown before user loads a chart -->
+          <div id="chart-placeholder" class="chart-placeholder">
+            <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5" width="48" height="48">
+              <polyline points="4 48 16 32 26 38 38 18 50 24 60 8"/>
+              <line x1="4" y1="56" x2="60" y2="56"/>
+            </svg>
+            <p>Select a company and click <strong>Show Chart</strong></p>
+          </div>
+
+          <!-- Canvas where Chart.js renders the price graph -->
+          <canvas id="stockChart" class="hidden"></canvas>
+
+        </div>
+
+
+        <!-- ============================================================
+             BUY / SELL PANEL
+             Hidden until a stock chart is loaded.
+             Shown by drawChart() via: document.getElementById("trade-panel").style.display = "flex"
+
+             Buy flow  : handleBuy()  → POST /buy  → backend deducts balance
+             Sell flow : handleSell() → POST /sell → backend adds to balance
+             Both update the portfolio table and balance card immediately.
+        ============================================================ -->
+        <div class="trade-panel" id="trade-panel" style="display:none;">
+
+          <!-- Quantity input — how many shares to buy or sell -->
+          <div class="trade-row">
+            <label>Quantity</label>
+            <input type="number" id="trade-qty" min="1" placeholder="0" />
+            <!-- Changing this value triggers updateTradeCost() via event listener in script.js -->
+          </div>
+
+          <!-- Estimated cost — quantity × current price, recalculated live
+               Updated by updateTradeCost() in script.js -->
+          <div class="trade-cost-row">
+            <span>Estimated Cost</span>
+            <span id="trade-cost" class="cost-val">₹0</span>
+          </div>
+
+          <!-- Buy and sell action buttons -->
+          <div class="trade-btns">
+            <button class="btn-buy"  onclick="handleBuy()">BUY STOCK</button>
+            <button class="btn-sell" onclick="handleSell()">SELL STOCK</button>
+          </div>
+
+          <!-- Trade result feedback message
+               Shown for 3.5 seconds by showMsg() in script.js after buy/sell.
+               Green background = success, Red background = error -->
+          <div id="trade-msg" class="trade-msg hidden"></div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- ============================================================
+           LIVE MARKET TABLE — all 10 companies with live prices
+           Updates every 2 seconds. Click any row to load that stock's chart.
+      ============================================================ -->
+      <div class="movers-panel">
+        <h3>Live Market Prices</h3>
+        <table class="company-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Company</th>
+              <th>Price</th>
+              <th>Change</th>
+              <th>Change %</th>
+              <th>Volume</th>
+            </tr>
+          </thead>
+          <tbody id="company-table-body">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px">Connecting...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+
+
+      <!-- ============================================================
+           MARKET MOVERS GRID
+           Shows all 10 stocks sorted by biggest price change percentage.
+           Each card shows: ticker symbol, current price, change %.
+           Gainers shown in green, losers in red.
+           Clicking any card automatically loads that stock's chart.
+           Updated every 2 seconds by updateMoverCards() in script.js.
+      ============================================================ -->
+      <!-- ============================================================
+           USER PORTFOLIO TABLE
+           Shows all stocks currently owned by the logged-in user.
+           Columns:
+             Stock   — ticker symbol
+             Shares  — number of shares owned
+             Avg Buy — average price paid per share (in INR)
+             Current — current live market price (in INR)
+             P&L     — profit or loss on this holding
+
+           Filled by renderPortfolioData() in script.js.
+           Auto-refreshes after every buy or sell action.
+           Also refreshed on login via loadPortfolio() → GET /portfolio
+      ============================================================ -->
+      <div class="movers-panel">
+
+        <h3>Your Portfolio</h3>
+
+        <!-- Shown when user owns no stocks — hidden once table has rows -->
+        <div id="portfolio-empty" class="portfolio-empty">
+          No stocks yet. Buy some above!
+        </div>
+
+        <!-- Portfolio table — starts hidden, shown when user has holdings
+             All tbody rows are generated dynamically by renderPortfolioData() -->
+        <table id="portfolio-table" class="hidden">
+          <thead>
+            <tr>
+              <th>Stock</th>
+              <th>Shares</th>
+              <th>Avg Buy</th>
+              <th>Current</th>
+              <th>P&amp;L</th>
+            </tr>
+          </thead>
+          <tbody id="portfolio-tbody">
+            <!-- Table rows are added here by renderPortfolioData() in script.js -->
+          </tbody>
+        </table>
+
+      </div>
+
+      <!-- ===== RECENT TRADES SECTION ===== -->
+      <div class="movers-panel" style="margin-top:1.5rem;">
+        <h3 style="display:flex;align-items:center;gap:.6rem;">
+          Recent Trades
+          <span style="font-size:.7rem;background:rgba(74,240,196,.12);color:var(--accent2);border:1px solid rgba(74,240,196,.25);border-radius:20px;padding:2px 10px;font-weight:500;letter-spacing:.04em;">Last 5</span>
+        </h3>
+        <div id="trades-empty" class="portfolio-empty">No trades yet. Buy or sell a stock to see history here.</div>
+        <table id="trades-table" class="hidden">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Stock</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Total</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="trades-tbody"></tbody>
+        </table>
+      </div>
+
+    </main>
+
+  </section>
+
+
+
+  <!-- ============================================================
+       JAVASCRIPT FILE
+       script.js contains ALL frontend logic for this app:
+
+       Authentication  : handleLogin(), handleRegister(), handleLogout()
+       Navigation      : goTo() — animated screen transitions
+       Live data       : fetchLiveStocks() — polls backend every 2 seconds
+       Chart           : loadChart(), drawChart(), updatePriceTicker()
+       Trading         : handleBuy(), handleSell(), showMsg()
+       Portfolio       : loadPortfolio(), renderPortfolioData()
+       UI helpers      : updateTickerBar(), updateMoverCards(), formatINR()
+
+       This script tag is placed at the BOTTOM of body so that all
+       HTML elements above are fully loaded before script.js runs.
+       Otherwise getElementById() calls would return null.
+  ============================================================ -->
+  <script src="script.js"></script>
+
+</body>
+</html>

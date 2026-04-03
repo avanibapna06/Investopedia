@@ -1,0 +1,9 @@
+{
+  "username":"avani",
+  "password":"8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4",
+  "name":"avani",
+  "balance":22787.00,
+  "portfolio":[
+    {"ticker":"GOOGL","quantity":1,"avgBuyPrice":17213.00}
+  ]
+}
